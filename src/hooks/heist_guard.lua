@@ -7,9 +7,7 @@ local BADGE_BG = Color(0.9, 0.55, 0.05, 0.05)
 
 -- Each hook file load only installs what is available so far.
 
--- ---------------------------------------------------------------------------
 -- Crime.Net map: hide unowned DLC heists from offline/host job pool
--- ---------------------------------------------------------------------------
 if not SilentDLC._heist_jobs_hooked and CrimeNetManager and CrimeNetManager._get_jobs_by_jc then
 	SilentDLC._heist_jobs_hooked = true
 
@@ -40,9 +38,7 @@ if not SilentDLC._heist_jobs_hooked and CrimeNetManager and CrimeNetManager._get
 	end
 end
 
--- ---------------------------------------------------------------------------
--- Crime.Net map pins: [CHEATER] when YOU would get tagged for hosting
--- ---------------------------------------------------------------------------
+-- Crime.Net map pins reflect the local host.
 if not SilentDLC._heist_gui_hooked and CrimeNetGui and CrimeNetGui._create_job_gui then
 	SilentDLC._heist_gui_hooked = true
 
@@ -101,9 +97,7 @@ if not SilentDLC._heist_gui_hooked and CrimeNetGui and CrimeNetGui._create_job_g
 	end
 end
 
--- ---------------------------------------------------------------------------
 -- Contract Broker rows: persistent CHEATER badge before opening a contract
--- ---------------------------------------------------------------------------
 if not SilentDLC._contract_broker_hooked and ContractBrokerHeistItem and ContractBrokerHeistItem.init then
 	SilentDLC._contract_broker_hooked = true
 
@@ -149,9 +143,7 @@ if not SilentDLC._contract_broker_hooked and ContractBrokerHeistItem and Contrac
 	end)
 end
 
--- ---------------------------------------------------------------------------
 -- Contract details popup
--- ---------------------------------------------------------------------------
 if not SilentDLC._heist_contract_hooked and CrimeNetContractGui and CrimeNetContractGui.init then
 	SilentDLC._heist_contract_hooked = true
 
@@ -179,9 +171,7 @@ if not SilentDLC._heist_contract_hooked and CrimeNetContractGui and CrimeNetCont
 	end)
 end
 
--- ---------------------------------------------------------------------------
 -- Hosting unowned DLC heists: Safe blocks, Normal confirms, Risky allows
--- ---------------------------------------------------------------------------
 if not SilentDLC._heist_start_hooked and MenuCallbackHandler and MenuCallbackHandler.start_job then
 	SilentDLC._heist_start_hooked = true
 
@@ -205,10 +195,8 @@ if not SilentDLC._heist_start_hooked and MenuCallbackHandler and MenuCallbackHan
 	end
 end
 
--- ---------------------------------------------------------------------------
 -- Paid starts: check before the game spends offshore money or coins.
 -- start_job/create_lobby run only after the purchase, too late to cancel it.
--- ---------------------------------------------------------------------------
 local function guard_before_purchase(name, get_job_id)
 	local key = "_purchase_guard_" .. name
 	local old = MenuCallbackHandler and MenuCallbackHandler[name]

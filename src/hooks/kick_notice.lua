@@ -2,16 +2,7 @@ if not SilentDLC then
 	dofile(ModPath .. "core.lua")
 end
 
--- ============================================================================
--- Explain mid-game disconnects.
--- ----------------------------------------------------------------------------
--- Remote clients always verify equipped items against REAL platform ownership
--- (NetworkPeer:_verify_content -> Steam:is_user_product_owned). Verification
--- re-runs when the asynchronous Steam ticket check completes, which can be
--- minutes into a heist, and hosts auto-kick detected cheaters by default
--- (Global.game_settings.auto_kick). A local mod cannot change what other
--- players' games report, so the best we can do is explain the kick.
--- ============================================================================
+-- A delayed platform check can disconnect a player after joining.
 Hooks:PostHook(BaseNetworkSession, "on_peer_kicked", "SilentDLC_KickNotice", function(self, peer, peer_id, message_id)
 	local ok, err = pcall(function()
 		if message_id == 2 or message_id == 3 then

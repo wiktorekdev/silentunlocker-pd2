@@ -2,6 +2,16 @@
 
 Notable changes to Silent DLC Unlocker are documented here. The project follows [Semantic Versioning](https://semver.org/) where practical.
 
+## Unreleased
+
+### Added
+
+- GitHub Actions now checks the release ZIP, Lua syntax, startup, menu settings and DLC selection.
+
+### Changed
+
+- Moved the mod sources into `src/` and split `core.lua` into smaller modules. The ZIP keeps the same file layout.
+
 ## 1.6.2 - 2026-10-27
 
 ### Added

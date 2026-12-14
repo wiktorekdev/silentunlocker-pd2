@@ -1,7 +1,7 @@
 # Silent DLC Unlocker
 
 <p align="center">
-  <img src="SilentDLCUnlocker/logo.png" alt="Silent DLC Unlocker" width="360" />
+  <img src="src/assets/logo.png" alt="Silent DLC Unlocker" width="360" />
 </p>
 
 <p align="center">A PAYDAY 2 SuperBLT mod for unlocking DLC locally, with multiplayer warnings and safety controls.</p>
@@ -13,7 +13,7 @@
   <a href="https://github.com/wiktorekdev/silentunlocker-pd2/stargazers"><img src="https://img.shields.io/github/stars/wiktorekdev/silentunlocker-pd2?style=flat&color=f59e0b" alt="Stars" /></a>
 </p>
 
-<p align="center"><img src="preview.png" alt="Silent DLC Unlocker preview" width="900" /></p>
+<p align="center"><img src="docs/images/preview.png" alt="Silent DLC Unlocker preview" width="900" /></p>
 
 ## Features
 

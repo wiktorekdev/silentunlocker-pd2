@@ -1,11 +1,13 @@
 import argparse
+import json
 import struct
 import zipfile
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-MOD_DIR = ROOT / "SilentDLCUnlocker"
+SRC = ROOT / "src"
+MOD_NAME = "SilentDLCUnlocker"
 LOCAL_HEADER = b"PK\x03\x04"
 
 
@@ -52,31 +54,67 @@ def verify_archive(path: Path) -> None:
     if not local_names or local_names != central_names:
         raise ValueError("ZIP local headers do not match the central directory")
 
-    for name, *_ in local_names:
+    names = {row[0] for row in local_names}
+    if len(names) != len(local_names):
+        raise ValueError("Duplicate ZIP entries")
+    for name in names:
         if "\\" in name:
             raise ValueError(f"SuperBLT-incompatible backslash in ZIP path: {name}")
-        if not name.startswith("SilentDLCUnlocker/"):
-            raise ValueError(f"file is outside SilentDLCUnlocker/: {name}")
+        if not name.startswith(MOD_NAME + "/"):
+            raise ValueError(f"file is outside {MOD_NAME}/: {name}")
         if any(part in ("", ".", "..") for part in name.rstrip("/").split("/")):
             raise ValueError(f"invalid ZIP path: {name}")
-    if "SilentDLCUnlocker/mod.txt" not in [row[0] for row in local_names]:
-        raise ValueError("ZIP does not contain SilentDLCUnlocker/mod.txt")
+
+    manifest = f"{MOD_NAME}/mod.txt"
+    if manifest not in names:
+        raise ValueError(f"ZIP does not contain {manifest}")
+    with zipfile.ZipFile(path) as archive:
+        mod = json.loads(archive.read(manifest))
+    required = {mod["image"], "core.lua"}
+    required.update(hook["script_path"] for hook in mod["hooks"])
+    missing = {f"{MOD_NAME}/{name}" for name in required} - names
+    if missing:
+        raise ValueError(f"Missing mod files: {sorted(missing)}")
+
+
+def bundle_core() -> bytes:
+    # SuperBLT hooks still load a single core.lua. Keep each module's locals private.
+    core = SRC / "core"
+    init = core / "init.lua"
+    modules = [init, *sorted(set(core.glob("*.lua")) - {init})]
+    chunks = []
+    for module in modules:
+        text = module.read_text(encoding="utf-8").rstrip()
+        chunks.append(f"-- core/{module.name}\ndo\n{text}\nend\n")
+    return "\n".join(chunks).encode("utf-8")
+
+
+def release_files() -> dict[str, bytes]:
+    files = {
+        "mod.txt": (SRC / "mod.txt").read_bytes(),
+        "logo.png": (SRC / "assets" / "logo.png").read_bytes(),
+        "core.lua": bundle_core(),
+    }
+    for folder in ("hooks", "ui"):
+        for source in (SRC / folder).glob("*.lua"):
+            if source.name in files:
+                raise ValueError(f"Duplicate mod file: {source.name}")
+            files[source.name] = source.read_bytes()
+    return files
 
 
 def build_archive(path: Path) -> None:
+    files = release_files()
     path.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
-        for source in sorted(MOD_DIR.rglob("*")):
-            if not source.is_file():
-                continue
-
-            name = source.relative_to(ROOT).as_posix()
+        for filename, contents in sorted(files.items()):
+            name = f"{MOD_NAME}/{filename}"
             info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
             info.create_system = 0
             info.external_attr = 0x20
             archive.writestr(
                 info,
-                source.read_bytes(),
+                contents,
                 compress_type=zipfile.ZIP_DEFLATED,
                 compresslevel=9,
             )
@@ -89,7 +127,7 @@ def main() -> None:
     parser.add_argument(
         "--output",
         type=Path,
-        default=ROOT / "SilentDLCUnlocker.zip",
+        default=ROOT / f"{MOD_NAME}.zip",
         help="output ZIP path",
     )
     parser.add_argument("--check", type=Path, help="check an existing ZIP without building it")

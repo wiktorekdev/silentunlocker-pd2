@@ -6,15 +6,6 @@ if not SilentDLC.repair_earned_rewards then
 	dofile(ModPath .. "progression_repair.lua")
 end
 
--- ============================================================================
--- Why stock unlockers miss content
--- ----------------------------------------------------------------------------
--- Upstream only hooks _check_dlc_data → sets all_dlc_data.verified.
--- Many packs use tweak_data.dlc[x].dlc = "has_xxx" and stay locked otherwise.
--- Package re-grant must skip loot drops whose blackmarket entry is missing
--- (causes: attempt to index local 'entry' (a nil value) @ dlcmanager.lua:491).
--- ============================================================================
-
 local function wrap_check(class_name)
 	local class_table = _G[class_name]
 	if not class_table or not class_table._check_dlc_data then
@@ -186,16 +177,6 @@ local function upgrade_level_unlocked(upgrade)
 	return managers.experience and managers.experience:current_level() >= level or false
 end
 
-local function is_progression_package(package_id, seen)
-	local data = tweak_data.dlc[package_id]
-	if not data then return false end
-	if data.achievement_id or data.milestone_id or data.dlc == "has_stat" then return true end
-	seen = seen or {}
-	if seen[package_id] then return false end
-	seen[package_id] = true
-	return data.parent_dlc and is_progression_package(data.parent_dlc, seen) or false
-end
-
 -- Safe replace: stock give_dlc_package crashes / misbehaves on bad loot rows
 function GenericDLCManager:give_dlc_package()
 	if not Global.dlc_save then
@@ -272,7 +253,7 @@ function GenericDLCManager:give_dlc_package()
 					end
 				end
 			end
-		elseif is_progression_package(package_id) and managers.achievment and SilentDLC._achievement_fetch_ready == managers.achievment and Global.dlc_save.silent_dlc_progression_repair == 1 then
+		elseif SilentDLC:is_progression_package(package_id) and managers.achievment and SilentDLC._achievement_fetch_ready == managers.achievment and Global.dlc_save.silent_dlc_progression_repair == 1 then
 			-- Do not revoke saved rewards from transient false achievement
 			-- flags during startup, or bypass a deferred recovery backup.
 			-- A disabled parent DLC must not revoke an otherwise earned reward.

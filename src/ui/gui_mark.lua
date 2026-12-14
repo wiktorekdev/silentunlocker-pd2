@@ -194,14 +194,7 @@ if BlackMarketGui and BlackMarketGui.update_info_text then
 	end)
 end
 
--- ---------------------------------------------------------------------------
--- Grid rescan (restored from 1.4.1 with clear semantics)
--- ----------------------------------------------------------------------------
--- Slot init / texture / refresh hooks miss marks when the menu grid is
--- rebuilt or when a slot's data is swapped in place. Re-evaluate every slot
--- of the active tab whenever the selection moves; apply_slot_mark also
--- clears stale marks on safe or reused slots.
--- ---------------------------------------------------------------------------
+-- Reused slots can change data without running their creation hooks.
 local function rescan_tab_slots(tab)
 	if not tab or not tab._slots then
 		return

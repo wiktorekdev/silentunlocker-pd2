@@ -3,6 +3,7 @@ if not SilentDLC then
 end
 
 local MENU_ID = "silent_dlc_menu"
+local MODES = { SilentDLC.MODE.SAFE, SilentDLC.MODE.NORMAL, SilentDLC.MODE.RISKY }
 
 Hooks:Add("LocalizationManagerPostInit", "SilentDLC_Localization", function(loc)
 	loc:add_localized_strings({
@@ -26,12 +27,7 @@ Hooks:Add("MenuManagerInitialize", "SilentDLC_MenuInit", function(menu_manager)
 	SilentDLC:load()
 
 	MenuCallbackHandler.silent_dlc_set_mode = function(self, item)
-		local modes = {
-			SilentDLC.MODE.SAFE,
-			SilentDLC.MODE.NORMAL,
-			SilentDLC.MODE.RISKY
-		}
-		SilentDLC:set_mode(modes[item:value()] or SilentDLC.MODE.NORMAL)
+		SilentDLC:set_mode(MODES[item:value()] or SilentDLC.MODE.NORMAL)
 	end
 
 	MenuCallbackHandler.silent_dlc_set_hide_jobs = function(self, item)
@@ -57,11 +53,12 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "SilentDLC_PopulateMenu", function(m
 	local mode = SilentDLC:normalize_mode(SilentDLC.settings.mode)
 	SilentDLC.settings.mode = mode
 
-	local mode_value = 1
-	if mode == SilentDLC.MODE.NORMAL then
-		mode_value = 2
-	elseif mode == SilentDLC.MODE.RISKY then
-		mode_value = 3
+	local mode_value
+	for index, value in ipairs(MODES) do
+		if mode == value then
+			mode_value = index
+			break
+		end
 	end
 
 	MenuHelper:AddMultipleChoice({

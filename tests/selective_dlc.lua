@@ -1,4 +1,4 @@
--- Run with LuaJIT from the repository root.
+-- Run against the extracted release from tests/test_release.py.
 local root = "SilentDLCUnlocker/"
 ModPath = root
 SavePath = arg[1] or error("Pass a temporary directory ending in /")

@@ -57,22 +57,6 @@ local function package_state(dlc_manager, package_id, seen)
 	return nil
 end
 
-local function progression_package(package_id, seen)
-	local data = tweak_data.dlc[package_id]
-	if not data then
-		return false
-	end
-	if data.achievement_id or data.milestone_id or data.dlc == "has_stat" then
-		return true
-	end
-	seen = seen or {}
-	if seen[package_id] then
-		return false
-	end
-	seen[package_id] = true
-	return data.parent_dlc and progression_package(data.parent_dlc, seen) or false
-end
-
 local function repair_backup(dlc_manager, blackmarket)
 	local backup = { version = 1, created_at = os.time() }
 	blackmarket:save(backup)
@@ -246,7 +230,7 @@ function SilentDLC:repair_earned_rewards(dlc_manager)
 			sources[key] = sources[key] or {}
 			sources[key][package_id] = true
 		end)
-		if save.packages[package_id] and progression_package(package_id) then
+		if save.packages[package_id] and SilentDLC:is_progression_package(package_id) then
 			if states[package_id] == false then
 				locked[package_id] = true
 			elseif states[package_id] == nil then
