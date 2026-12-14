@@ -1,4 +1,4 @@
-<h1><img src="docs/images/silent-banner.png" width="780" alt="Silent DLC Unlocker"></h1>
+<h1><img src="docs/images/silent-banner.png" width="100%" alt="Silent DLC Unlocker"></h1>
 
 [![Release](https://img.shields.io/github/v/release/wiktorekdev/silentunlocker-pd2?style=flat&label=release&color=3f3f46&labelColor=27272a)](https://github.com/wiktorekdev/silentunlocker-pd2/releases/latest)
 [![GitHub stars](https://img.shields.io/github/stars/wiktorekdev/silentunlocker-pd2?style=flat&label=stars&color=3f3f46&labelColor=27272a)](https://github.com/wiktorekdev/silentunlocker-pd2/stargazers)
