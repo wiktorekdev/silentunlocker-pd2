@@ -11,6 +11,7 @@ Notable changes to Silent DLC Unlocker are documented here. The project follows 
 ### Changed
 
 - Moved the mod sources into `src/` and split `core.lua` into smaller modules. The ZIP keeps the same file layout.
+- New horizontal logo and a shorter guide to installation and multiplayer settings.
 
 ## 1.6.2 - 2026-10-27
 
